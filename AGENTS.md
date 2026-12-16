@@ -50,3 +50,4 @@ front React + Vite (`web/`), suíte caixa-preta (`blackbox/`). Responda em portu
 - Gates e regras próprias: `docs/gates.md`. Exemplos de violação: `gates/regras-proprias/violacoes/`.
 - Erros de agentes e o que mudou no harness: `docs/incidentes.md`.
 - No macOS o `sed -i` é BSD; prefira `perl -pi -e` em scripts.
+- Gates e hook exigem Node >= 22 no PATH do shell que roda `git commit` (`node -v`).

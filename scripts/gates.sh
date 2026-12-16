@@ -7,4 +7,6 @@ set -u
 RAIZ=$(cd "$(dirname "$0")/.." && pwd)
 cd "$RAIZ" || exit 2
 command -v node >/dev/null 2>&1 || { echo "gates: node não encontrado no PATH (precisa do Node LTS)" >&2; exit 2; }
+# Node < 22 quebra o dependency-cruiser e o erro aparece como violação falsa em .dependency-cruiser.cjs
+[ "$(node -p 'process.versions.node.split(".")[0]')" -ge 22 ] || { echo "gates: precisa de Node 22 ou superior (achei $(node -v)); troque com nvm/fnm e rode de novo" >&2; exit 2; }
 exec node scripts/gates/run.mjs "$@"

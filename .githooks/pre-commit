@@ -4,6 +4,13 @@
 # de camada, código morto e testes unitários. Não depende de banco nem do ambiente no ar (~2s).
 # Ativado por `git config core.hooksPath .githooks` (feito por scripts/up.sh).
 cd "$(git rev-parse --show-toplevel)" || exit 1
+# Os gates leem a pasta de trabalho: ela precisa ser igual ao que vai no commit (sem staging parcial).
+if ! git diff --quiet; then
+  echo "pre-commit: há mudanças não staged; os gates validam a pasta de trabalho, então ela precisa bater com o commit." >&2
+  echo "pre-commit: faça 'git add' do que vai no commit ou descarte o resto, e tente de novo." >&2
+  git diff --name-only >&2
+  exit 1
+fi
 if ! ./scripts/gates.sh --only G1,G2,G3,G4,G5,G6,G7,G8,G9,G10,G11,G12,G13; then
   echo "" >&2
   echo "pre-commit: commit bloqueado, corrija as violações acima (ou rode ./scripts/gates.sh)." >&2

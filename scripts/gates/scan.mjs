@@ -45,12 +45,16 @@ export function escanear(raiz) {
       achados.push({ id: 'G13', file: rel, detalhe: `${rel}:${i + 1} comentário de supressão` })
     }
 
+    const nomeLiteral = (e) => (e && ts.isStringLiteralLike(e) ? e.text : undefined)
     const ehProcess = (e) => {
       if (!e) return false
       if (ts.isParenthesizedExpression(e) || ts.isNonNullExpression(e) || ts.isAsExpression(e)) return ehProcess(e.expression)
       if (ts.isIdentifier(e)) return e.text === 'process'
       if (ts.isPropertyAccessExpression(e)) {
         return e.name.text === 'process' && ts.isIdentifier(e.expression) && ['globalThis', 'global', 'window', 'self'].includes(e.expression.text)
+      }
+      if (ts.isElementAccessExpression(e)) {
+        return nomeLiteral(e.argumentExpression) === 'process' && ts.isIdentifier(e.expression) && ['globalThis', 'global', 'window', 'self'].includes(e.expression.text)
       }
       if (ts.isCallExpression(e) && ts.isIdentifier(e.expression) && e.expression.text === 'require') {
         const a = e.arguments[0]
@@ -64,7 +68,6 @@ export function escanear(raiz) {
       return ts.isMetaProperty(e) && e.keywordToken === ts.SyntaxKind.ImportKeyword
     }
     const ehFonteEnv = (e) => ehProcess(e) || ehImportMeta(e)
-    const nomeLiteral = (e) => (e && ts.isStringLiteralLike(e) ? e.text : undefined)
 
     const visitar = (n) => {
       if (!ehConfig) {
@@ -82,10 +85,15 @@ export function escanear(raiz) {
             }
           } else add('G5', n, 'apelido para process/import.meta fora de config/')
         } else if (ts.isImportDeclaration(n) && ts.isStringLiteralLike(n.moduleSpecifier) && /^(node:)?process$/.test(n.moduleSpecifier.text)) {
+          // import proc from 'process' | import * as p from 'process' | import { env } from 'process'
           const nb = n.importClause?.namedBindings
-          if (nb && ts.isNamedImports(nb) && nb.elements.some((el) => (el.propertyName ?? el.name).text === 'env')) {
+          if (n.importClause?.name || (nb && ts.isNamespaceImport(nb))) {
+            add('G5', n, "import do módulo 'process' fora de config/")
+          } else if (nb && ts.isNamedImports(nb) && nb.elements.some((el) => (el.propertyName ?? el.name).text === 'env')) {
             add('G5', n, "import { env } de 'process' fora de config/")
           }
+        } else if (ts.isImportEqualsDeclaration(n) && ts.isExternalModuleReference(n.moduleReference) && /^(node:)?process$/.test(nomeLiteral(n.moduleReference.expression) ?? '')) {
+          add('G5', n, "import = require('process') fora de config/")
         }
       }
 

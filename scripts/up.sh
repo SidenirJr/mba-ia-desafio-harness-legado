@@ -55,8 +55,9 @@ fi
 # 4. api/.env gerado a partir do .env.example, com os valores desta cópia.
 UPLOAD_DIR="$RUN/uploads"
 {
-  grep -vE '^(DATABASE_URL|PORT|UPLOAD_DIR|CORS_ORIGIN)=' api/.env.example
+  grep -vE '^(DATABASE_URL|DATABASE_URL_TEST|PORT|UPLOAD_DIR|CORS_ORIGIN)=' api/.env.example
   echo "DATABASE_URL=postgresql://balcao:balcao@localhost:$DB_PORT/$DB_NAME"
+  echo "DATABASE_URL_TEST=postgresql://balcao:balcao@localhost:$DB_PORT/balcao_test"
   echo "PORT=$API_PORT"
   echo "UPLOAD_DIR=$UPLOAD_DIR"
   echo "CORS_ORIGIN=http://localhost:$WEB_PORT"

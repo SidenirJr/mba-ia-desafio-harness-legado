@@ -37,4 +37,4 @@ Confira cada uma com `git show --stat <hash>`.
 
 - **O que aconteceu:** um agente revisor plantou violações que o kit não tem. A G5 não pegou `import proc from 'node:process'`, `import * as p from 'process'`, `import p = require('process')` nem `globalThis['process'].env`: os gates ficaram verdes. Ele também mostrou que `git add` seguido de `rm` (ou um staging parcial) fazia o hook aprovar um commit com erro de tipo.
 - **Mudança no harness:** `scripts/gates/scan.mjs` passou a barrar qualquer import padrão ou de namespace do módulo `process`, `import = require('process')` e `globalThis['process']`. O `.githooks/pre-commit` bloqueia quando há mudança fora do staging, para que a pasta validada seja igual ao commit.
-- **Commit:** veja `git log -1 -- .githooks/pre-commit` (mensagem "harness: G5 cobre import do módulo process…").
+- **Commit:** `dcb5379` (`scripts/gates/scan.mjs`, `.githooks/pre-commit`).

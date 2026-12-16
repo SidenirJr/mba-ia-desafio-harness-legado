@@ -1,0 +1,2 @@
+export const urlDaApi = `http://127.0.0.1:${4000}/api`
+export const outraUrl = 'http://localhost:4000'

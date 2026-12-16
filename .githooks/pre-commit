@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Hook de pre-commit do Balcão: roda os gates e bloqueia o commit se qualquer um falhar.
+# Inclui G1 (tipos: tsc --noEmit em api/ e web/) e G2 (lint: eslint --max-warnings 0), além das regras
+# de camada, código morto e testes unitários. Não depende de banco nem do ambiente no ar (~2s).
+# Ativado por `git config core.hooksPath .githooks` (feito por scripts/up.sh).
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if ! ./scripts/gates.sh --only G1,G2,G3,G4,G5,G6,G7,G8,G9,G10,G11,G12,G13; then
+  echo "" >&2
+  echo "pre-commit: commit bloqueado, corrija as violações acima (ou rode ./scripts/gates.sh)." >&2
+  exit 1
+fi

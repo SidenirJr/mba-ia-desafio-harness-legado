@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { AuthService, EmailTakenError, InvalidCredentialsError } from './auth-service'
+import { User } from '../domain/user'
 import { NewUser, UserRepository } from '../repositories/user-repository'
+import { AuthService } from './auth-service'
 
 class FakeUserRepository implements UserRepository {
-  users: any[] = []
+  users: User[] = []
 
   async findById(id: string) {
     return this.users.find((u) => u.id === id) || null
@@ -13,8 +14,8 @@ class FakeUserRepository implements UserRepository {
     return this.users.find((u) => u.email === email) || null
   }
 
-  async create(data: NewUser): Promise<any> {
-    const user = { id: `u${this.users.length + 1}`, role: 'customer', createdAt: new Date(), ...data }
+  async create(data: NewUser) {
+    const user: User = { id: `u${this.users.length + 1}`, createdAt: new Date(), ...data, role: data.role ?? 'customer' }
     this.users.push(user)
     return user
   }
@@ -30,9 +31,9 @@ describe('AuthService', () => {
   it('recusa e-mail repetido', async () => {
     const service = new AuthService(new FakeUserRepository())
     await service.register({ name: 'Maria', email: 'maria@x.com', password: '12345678' })
-    await expect(service.register({ name: 'Outra', email: 'maria@x.com', password: '12345678' })).rejects.toBeInstanceOf(
-      EmailTakenError,
-    )
+    await expect(service.register({ name: 'Outra', email: 'maria@x.com', password: '12345678' })).rejects.toMatchObject({
+      code: 'email_taken',
+    })
   })
 
   it('faz login com a senha certa e recusa a errada', async () => {
@@ -40,8 +41,21 @@ describe('AuthService', () => {
     await service.register({ name: 'Maria', email: 'maria@x.com', password: '12345678' })
     const user = await service.login({ email: 'maria@x.com', password: '12345678' })
     expect(user.email).toBe('maria@x.com')
-    await expect(service.login({ email: 'maria@x.com', password: 'errada123' })).rejects.toBeInstanceOf(
-      InvalidCredentialsError,
-    )
+    await expect(service.login({ email: 'maria@x.com', password: 'errada123' })).rejects.toMatchObject({
+      code: 'invalid_credentials',
+    })
+  })
+
+  it('valida o cadastro', async () => {
+    const service = new AuthService(new FakeUserRepository())
+    await expect(service.register({ name: 'Maria', email: 'invalido', password: '12345678' })).rejects.toMatchObject({
+      code: 'validation_error',
+      message: 'E-mail inválido',
+    })
+  })
+
+  it('perfil de usuário inexistente é não autorizado', async () => {
+    const service = new AuthService(new FakeUserRepository())
+    await expect(service.getProfile('nope')).rejects.toMatchObject({ code: 'unauthorized' })
   })
 })

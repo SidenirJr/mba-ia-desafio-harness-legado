@@ -1,7 +1,9 @@
 import { app } from './http/app'
 
-const port = process.env.PORT || 4000
+import { env } from './config/env'
+
+const port = env.PORT
 
 app.listen(port, () => {
-  console.log(`API rodando em http://localhost:${port}`)
+  console.log(`API rodando na porta ${port}`)
 })

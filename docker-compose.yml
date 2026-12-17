@@ -1,3 +1,5 @@
+# Postgres compartilhado entre as cópias (worktrees): suba sempre com `-p balcao` (o scripts/up.sh já faz isso).
+# Cada cópia usa o próprio banco (balcao_<id>) dentro desta instância.
 services:
   db:
     image: postgres:16
@@ -6,9 +8,14 @@ services:
       POSTGRES_PASSWORD: balcao
       POSTGRES_DB: balcao
     ports:
-      - "5432:5432"
+      - "${BALCAO_DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U balcao -d balcao"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
 
 volumes:
   pgdata:
